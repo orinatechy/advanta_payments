@@ -1,0 +1,24 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme inline {
+    --font-sans:
+        Instrument Sans, ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+}
+
+:root { --sidebar-width: 280px; --navbar-height: 80px; }
+.login-brand, .sidebar-brand { color: var(--brand-forest-dark); }
+.sidebar-brand { color: #fff; }
+.auth-error { display:block; color:#b42318; font-size:.8rem; margin-top:.4rem; }
+.otp-inputs { display:flex; justify-content:center; gap:.55rem; margin:1.5rem 0; }
+.otp-input { width:3rem; height:3.5rem; border:1px solid var(--border-light); border-radius:var(--radius-md); background:var(--bs-body-bg); text-align:center; font-size:1.25rem; font-weight:700; }
+.otp-input:focus { outline:2px solid var(--brand-forest-medium); outline-offset:1px; }
+.dashboard-empty { min-height:280px; display:grid; place-items:center; text-align:center; color:var(--text-muted-green); }
+.dashboard-empty-icon { display:grid; place-items:center; width:64px; height:64px; margin:0 auto 1rem; border-radius:20px; background:var(--brand-lime-translucent); color:var(--brand-forest-medium); font-size:1.5rem; }
+.sidebar-overlay { display:none; }
+@media(max-width:1199px) { .sidebar-overlay.is-open { display:block; position:fixed; inset:0; z-index:1029; background:rgba(5,28,18,.45); } }
+@media(max-width:480px) { .login-card { padding:1.5rem; } .otp-inputs { gap:.3rem; } .otp-input { width:2rem; } }

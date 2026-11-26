@@ -1,0 +1,30 @@
+/* Small application integration layer for the supplied Spark Admin theme. */
+.main-wrapper-guest { margin-left: 0; padding: 0; }
+.app-content { flex: 1; min-width: 0; }
+.app-footer { display:flex; justify-content:space-between; gap:1rem; padding:1rem 0; color:var(--text-muted-green); font-size:.8rem; border-top:1px solid var(--border-light); margin-top:2rem; }
+.navbar-context { color:var(--text-muted-green); font-size:.85rem; font-weight:600; }
+.theme-search-form { width:100%; position:relative; }
+.theme-search-form .navbar-search-icon { position:absolute; left:1rem; top:50%; transform:translateY(-50%); color:var(--text-muted-green); }
+.theme-search-form .navbar-search-input { width:100%; padding-left:2.5rem; }
+.app-content .table-responsive { overflow-x:auto; }
+.app-content .table-custom { width:100%; border-collapse:separate; border-spacing:0; }
+.app-content .table-custom th,.app-content .table-custom td { white-space:normal; }
+.app-content .form-control-custom,.app-content .form-select-custom { margin-bottom:.75rem; }
+.app-content button.btn-custom,.app-content a.btn-custom { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; text-decoration:none; }
+.app-content .card .table-responsive:last-child { margin-bottom:-.5rem; }
+.app-content .empty-state { padding:2.5rem 1rem; text-align:center; color:var(--text-muted-green); }
+.app-content .status-badge { white-space:nowrap; }
+.app-content .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:1.25rem; }
+.app-content .grid > .card { height:100%; }
+.app-content .card:has(> .table-responsive),.app-content .card:has(> .table-custom) { overflow:visible; }
+.app-content a.card { color:var(--text-main); }
+.app-content .pagination { margin-bottom:0; gap:.25rem; }
+.app-content .pagination .page-link { border:0; border-radius:var(--radius-md); color:var(--brand-forest-dark); background:transparent; }
+.app-content .pagination .page-link:hover { background:#F8FAF9; color:var(--brand-forest-medium); }
+.app-content .pagination .page-item.active .page-link { background:var(--brand-forest-medium); color:#fff; }
+.app-content .pagination .page-item.disabled .page-link { color:var(--text-muted-green); opacity:.55; }
+.app-content input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):not([class]),.app-content select:not([class]),.app-content textarea:not([class]) { width:100%; max-width:100%; padding:.6rem 1rem; border:1px solid rgba(11,19,15,.12); border-radius:var(--radius-lg); background:#fff; color:var(--text-main); margin:.25rem 0 .75rem; }
+.sidebar-menu-link.active { text-decoration:none; }
+.sidebar-submenu-link.active { color:#fff; font-weight:700; }
+.auth-page > .alert-custom,.auth-page > .form-errors { position:relative; z-index:2; max-width:450px; margin:1rem auto; }
+@media(max-width:768px) { .app-content .table-custom { min-width:680px; } .app-footer { margin-top:1rem; } }
