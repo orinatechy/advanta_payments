@@ -16,7 +16,9 @@ class LoginController extends Controller
 {
     public function create(): Response|RedirectResponse
     {
-        return Auth::check() ? redirect()->route('dashboard') : Inertia::render('Auth/Login');
+        return Auth::check()
+            ? $this->redirectToRelativeRoute('dashboard')
+            : Inertia::render('Auth/Login');
     }
 
     public function store(Request $request, OtpAuthenticationService $otpAuthentication): RedirectResponse
@@ -36,10 +38,10 @@ class LoginController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['email' => $exception->getMessage()]);
+            return $this->redirectToRelativeRoute('login')->withErrors(['email' => $exception->getMessage()]);
         }
 
-        return redirect()->route('otp.show');
+        return $this->redirectToRelativeRoute('otp.show');
     }
 
     public function destroy(Request $request): RedirectResponse
@@ -48,6 +50,6 @@ class LoginController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return $this->redirectToRelativeRoute('login');
     }
 }

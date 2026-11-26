@@ -22,7 +22,7 @@ class OtpVerificationController extends Controller
         $challenge = $this->challenge($request);
 
         if ($challenge === null) {
-            return redirect()->route('login')->withErrors(['email' => 'Your verification session has expired. Please sign in again.']);
+            return $this->redirectToRelativeRoute('login')->withErrors(['email' => 'Your verification session has expired. Please sign in again.']);
         }
 
         [$name, $domain] = explode('@', config('auth.admin_email'), 2);
@@ -71,7 +71,7 @@ class OtpVerificationController extends Controller
         Auth::login(User::query()->findOrFail((int) $result));
         $request->session()->regenerate();
 
-        return redirect()->route('dashboard');
+        return $this->redirectToRelativeRoute('dashboard');
     }
 
     public function resend(Request $request, OtpAuthenticationService $otpAuthentication): RedirectResponse
@@ -79,7 +79,7 @@ class OtpVerificationController extends Controller
         $challenge = $this->challenge($request);
 
         if ($challenge === null) {
-            return redirect()->route('login')->withErrors(['email' => 'Your verification session has expired. Please sign in again.']);
+            return $this->redirectToRelativeRoute('login')->withErrors(['email' => 'Your verification session has expired. Please sign in again.']);
         }
 
         $canResend = DB::transaction(function () use ($request): bool {
@@ -107,7 +107,7 @@ class OtpVerificationController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['email' => 'Your verification session has expired. Please sign in again.']);
+            return $this->redirectToRelativeRoute('login')->withErrors(['email' => 'Your verification session has expired. Please sign in again.']);
         }
 
         try {
@@ -116,10 +116,10 @@ class OtpVerificationController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['email' => $exception->getMessage()]);
+            return $this->redirectToRelativeRoute('login')->withErrors(['email' => $exception->getMessage()]);
         }
 
-        return back()->with('status', 'A new verification code has been sent.');
+        return $this->redirectToRelativeRoute('otp.show')->with('status', 'A new verification code has been sent.');
     }
 
     private function challenge(Request $request): ?LoginOtpChallenge
