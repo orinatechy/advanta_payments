@@ -4,6 +4,7 @@ return [
     'provider_timezone' => env('PAYMENT_PROVIDER_TIMEZONE', 'Africa/Nairobi'),
 
     'query' => [
+        'require_https' => (bool) env('PAYMENT_QUERY_REQUIRE_HTTPS', true),
         'timezone' => env('PAYMENT_QUERY_TIMEZONE', 'Africa/Nairobi'),
         'rate_limit' => (int) env('PAYMENT_QUERY_RATE_LIMIT', 120),
         'default_page_size' => (int) env('PAYMENT_QUERY_DEFAULT_PAGE_SIZE', 100),

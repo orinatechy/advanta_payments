@@ -15,7 +15,7 @@ class RequireSecurePaymentQuery
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (app()->isProduction() && ! $request->isSecure()) {
+        if (app()->isProduction() && config('payments.query.require_https') && ! $request->isSecure()) {
             return response()->json([
                 'success' => false,
                 'message' => 'HTTPS is required for this endpoint.',
