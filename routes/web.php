@@ -4,6 +4,7 @@ use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\OtpVerificationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ShortcodeController;
+use App\Http\Controllers\StkPushAdminController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Middleware\PreventShortcodeCaching;
 use Illuminate\Support\Facades\Route;
@@ -30,4 +31,11 @@ Route::middleware('auth')->group(function (): void {
 
     Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
     Route::get('/transactions/{paymentTransaction}', [TransactionController::class, 'show'])->name('transactions.show');
+
+    Route::middleware(PreventShortcodeCaching::class)->group(function (): void {
+        Route::get('/stk-push', [StkPushAdminController::class, 'index'])->name('stk-push.index');
+        Route::post('/stk-push/initiate', [StkPushAdminController::class, 'initiate'])->name('stk-push.initiate');
+        Route::get('/stk-push/{stkPushAttempt}/details', [StkPushAdminController::class, 'details'])->name('stk-push.details');
+        Route::post('/stk-push/{stkPushAttempt}/verify', [StkPushAdminController::class, 'verify'])->name('stk-push.verify');
+    });
 });

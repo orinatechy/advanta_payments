@@ -24,6 +24,8 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['consumer_key', 'consumer_secret', 'passkey']);
+
         $exceptions->render(function (AuthenticationException $exception, Request $request): ?RedirectResponse {
             if ($request->is('api/*') || $request->expectsJson()) {
                 return null;

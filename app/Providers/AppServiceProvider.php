@@ -33,6 +33,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('otp-resend', fn (Request $request) => Limit::perMinute(3)->by(hash('sha256', $request->session()->getId()).'|'.$request->ip()));
         RateLimiter::for('payment-query', fn (Request $request) => Limit::perMinute((int) config('payments.query.rate_limit', 120))
             ->by('shortcode:'.(string) $request->attributes->get('authenticated_shortcode_id', 'unauthenticated')));
+        RateLimiter::for('stk-push', fn (Request $request) => Limit::perMinute(10)
+            ->by('shortcode:'.(string) $request->attributes->get('authenticated_shortcode_id', 'unauthenticated')));
     }
 
     /**

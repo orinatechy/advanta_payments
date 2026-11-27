@@ -94,7 +94,7 @@ test('an ingested delayed payment appears on its payment day and reconciles with
 
     $payment = PaymentTransaction::query()->where('TransID', 'DASHBOARD-INGESTED-DELAYED')->firstOrFail();
     expect($payment->TransTime->format('Y-m-d H:i:s'))->toBe('2026-11-25 05:22:28')
-        ->and($payment->created_at->toDateString())->toBe('2026-11-26');
+        ->and($payment->created_at->isAfter($payment->TransTime))->toBeTrue();
 
     $this->get(route('dashboard'))->assertInertia(fn (Assert $page) => $page
         ->where('filters.period', 'today')

@@ -4,6 +4,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import { dashboard, logout } from '@/routes';
 import { index as shortcodesIndex } from '@/routes/shortcodes';
 import { index as transactionsIndex } from '@/routes/transactions';
+import { index as stkPushIndex } from '@/routes/stk-push';
 
 const page = usePage<{ auth: { user: { name: string; email: string } } }>();
 const sidebarOpen = ref(false);
@@ -12,6 +13,7 @@ const user = page.props.auth.user;
 const isDashboardActive = computed(() => page.url.startsWith('/dashboard'));
 const isShortcodesActive = computed(() => page.url.startsWith('/shortcodes'));
 const isTransactionsActive = computed(() => page.url.startsWith('/transactions'));
+const isStkPushActive = computed(() => page.url.startsWith('/stk-push'));
 </script>
 
 <template>
@@ -20,7 +22,7 @@ const isTransactionsActive = computed(() => page.url.startsWith('/transactions')
         <aside id="sidebar" class="sidebar-wrapper" :class="{ 'sidebar-open': sidebarOpen }">
             <Link :href="dashboard.url()" class="sidebar-brand"><i class="bi bi-asterisk"></i><span>Advanta Payments</span></Link>
             <div class="flex-grow-1 overflow-y-auto">
-                <div class="sidebar-menu-section"><div class="sidebar-menu-title">Menu</div><ul class="sidebar-menu-list"><li class="sidebar-menu-item"><Link :href="dashboard.url()" class="sidebar-menu-link" :class="{ active: isDashboardActive }"><i class="bi bi-grid-fill"></i><span>Dashboard</span></Link></li><li class="sidebar-menu-item"><Link :href="shortcodesIndex.url()" class="sidebar-menu-link" :class="{ active: isShortcodesActive }"><i class="bi bi-hash"></i><span>Shortcodes</span></Link></li><li class="sidebar-menu-item"><Link :href="transactionsIndex.url()" class="sidebar-menu-link" :class="{ active: isTransactionsActive }"><i class="bi bi-receipt"></i><span>Transactions</span></Link></li></ul></div>
+                <div class="sidebar-menu-section"><div class="sidebar-menu-title">Menu</div><ul class="sidebar-menu-list"><li class="sidebar-menu-item"><Link :href="dashboard.url()" class="sidebar-menu-link" :class="{ active: isDashboardActive }"><i class="bi bi-grid-fill"></i><span>Dashboard</span></Link></li><li class="sidebar-menu-item"><Link :href="shortcodesIndex.url()" class="sidebar-menu-link" :class="{ active: isShortcodesActive }"><i class="bi bi-hash"></i><span>Shortcodes</span></Link></li><li class="sidebar-menu-item"><Link :href="transactionsIndex.url()" class="sidebar-menu-link" :class="{ active: isTransactionsActive }"><i class="bi bi-receipt"></i><span>Transactions</span></Link></li><li class="sidebar-menu-item"><Link :href="stkPushIndex.url()" class="sidebar-menu-link" :class="{ active: isStkPushActive }"><i class="bi bi-phone-vibrate"></i><span>STK Push</span></Link></li></ul></div>
             </div>
             <div class="sidebar-profile"><div class="sidebar-profile-img d-grid place-items-center bg-success text-white"><i class="bi bi-person-fill"></i></div><div class="sidebar-profile-info"><div class="sidebar-profile-name">{{ user.name }}</div><div class="sidebar-profile-email">{{ user.email }}</div></div></div>
         </aside>

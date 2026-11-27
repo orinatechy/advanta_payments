@@ -4,6 +4,7 @@ namespace App\Services\Payments;
 
 use App\Models\PaymentTransaction;
 use App\Models\Shortcode;
+use App\Models\StkPushAttempt;
 use Carbon\CarbonImmutable;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -14,6 +15,8 @@ use Throwable;
 
 class PaymentIngestionService
 {
+    public function __construct(private readonly PaymentTransactionConsistencyMatcher $consistencyMatcher) {}
+
     /**
      * Validate and persist an immutable payment notification.
      *
@@ -108,14 +111,19 @@ class PaymentIngestionService
                 throw $exception;
             }
 
-            if ($this->matches($existing, $attributes)) {
+            $isStkPayment = StkPushAttempt::query()
+                ->where('shortcode_id', $shortcode->id)
+                ->where('mpesa_receipt_number', $validated['TransID'])
+                ->exists();
+
+            if ($this->consistencyMatcher->matches($existing, $attributes, $isStkPayment)) {
                 return new PaymentIngestionResult(duplicate: true);
             }
 
             Log::warning('Conflicting duplicate payment notification rejected.', [
                 'shortcode_fingerprint' => hash('sha256', $validated['BusinessShortCode']),
                 'transaction_fingerprint' => hash('sha256', $validated['TransID']),
-                'conflicting_fields' => $this->conflictingFields($existing, $attributes),
+                'conflicting_fields' => $this->consistencyMatcher->conflictingFields($existing, $attributes, $isStkPayment),
             ]);
 
             return new PaymentIngestionResult(conflict: true);
@@ -163,52 +171,5 @@ class PaymentIngestionService
     private function isDuplicateKey(QueryException $exception): bool
     {
         return (int) ($exception->errorInfo[1] ?? 0) === 1062;
-    }
-
-    /**
-     * @param  array<string, mixed>  $attributes
-     */
-    private function matches(PaymentTransaction $existing, array $attributes): bool
-    {
-        foreach ($attributes as $attribute => $value) {
-            $existingValue = match ($attribute) {
-                'TransTime' => CarbonImmutable::parse((string) $existing->getRawOriginal('TransTime'), 'UTC')->format('Y-m-d H:i:s'),
-                'TransAmount', 'OrgAccountBalance' => $existing->{$attribute} === null
-                    ? null
-                    : (string) $existing->{$attribute},
-                default => $existing->{$attribute},
-            };
-
-            if ($existingValue !== $value) {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /**
-     * @param  array<string, mixed>  $attributes
-     * @return list<string>
-     */
-    private function conflictingFields(PaymentTransaction $existing, array $attributes): array
-    {
-        $fields = [];
-
-        foreach ($attributes as $attribute => $value) {
-            $existingValue = match ($attribute) {
-                'TransTime' => CarbonImmutable::parse((string) $existing->getRawOriginal('TransTime'), 'UTC')->format('Y-m-d H:i:s'),
-                'TransAmount', 'OrgAccountBalance' => $existing->{$attribute} === null
-                    ? null
-                    : (string) $existing->{$attribute},
-                default => $existing->{$attribute},
-            };
-
-            if ($existingValue !== $value) {
-                $fields[] = $attribute;
-            }
-        }
-
-        return $fields;
     }
 }

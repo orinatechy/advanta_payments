@@ -17,6 +17,21 @@ return [
         'max_body_bytes' => (int) env('PAYMENT_CONFIRMATION_MAX_BODY_BYTES', 16384),
     ],
 
+    'stk_push' => [
+        'connect_timeout' => (int) env('MPESA_STK_CONNECT_TIMEOUT', 3),
+        'timeout' => (int) env('MPESA_STK_TIMEOUT', 15),
+        'reconciliation_batch_size' => (int) env('MPESA_STK_RECONCILIATION_BATCH_SIZE', 50),
+        'verification_max_attempts' => (int) env('MPESA_STK_VERIFICATION_MAX_ATTEMPTS', 8),
+        'verification_retry_base_seconds' => (int) env('MPESA_STK_VERIFICATION_RETRY_BASE_SECONDS', 60),
+        'verification_retry_max_seconds' => (int) env('MPESA_STK_VERIFICATION_RETRY_MAX_SECONDS', 3600),
+        'verification_lease_seconds' => (int) env('MPESA_STK_VERIFICATION_LEASE_SECONDS', 90),
+        'callback_max_body_bytes' => (int) env('MPESA_STK_CALLBACK_MAX_BODY_BYTES', 32768),
+        'environments' => [
+            'production' => 'https://api.safaricom.co.ke',
+            'sandbox' => 'https://sandbox.safaricom.co.ke',
+        ],
+    ],
+
     'acknowledgement' => [
         'code_field' => env('PAYMENT_ACK_CODE_FIELD', 'ResultCode'),
         'message_field' => env('PAYMENT_ACK_MESSAGE_FIELD', 'ResultDesc'),
