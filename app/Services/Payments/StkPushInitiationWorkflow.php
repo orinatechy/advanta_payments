@@ -16,7 +16,7 @@ class StkPushInitiationWorkflow
     ) {}
 
     /**
-     * @param  array{phone_number: string, amount: int, account_reference: string, description?: string}  $input
+     * @param  array{phone_number: string, amount: int, account_reference?: string|null, description?: string}  $input
      */
     public function initiate(Shortcode $shortcode, string $idempotencyKey, array $input): StkPushInitiationResult
     {
@@ -24,7 +24,7 @@ class StkPushInitiationWorkflow
         $normalizedInput = [
             'phone_number' => is_string($phone) ? $phone : $input['phone_number'],
             'amount' => $input['amount'],
-            'account_reference' => $input['account_reference'],
+            'account_reference' => trim($input['account_reference'] ?? '') ?: 'Payment',
             'description' => trim($input['description'] ?? 'Payment'),
         ];
         $hashInput = [

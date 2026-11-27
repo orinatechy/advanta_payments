@@ -7,7 +7,6 @@ This endpoint initiates a customer prompt using the M-Pesa credentials stored on
 ```http
 POST /api/v1/payments/stk-push
 Authorization: Basic base64(shortcode_username:shortcode_password)
-Idempotency-Key: checkout-2026-000001
 Content-Type: application/json
 Accept: application/json
 ```
@@ -26,9 +25,9 @@ The existing `PAYMENT_QUERY_REQUIRE_HTTPS` setting also protects this endpoint i
 }
 ```
 
-Phone numbers may use Kenyan `07…`, `01…`, `254…`, or `+254…` form and are sent to M-Pesa in `254…` form. Amount is an integer from 1 through 150000. Account reference is 1–12 letters, digits, underscores, or hyphens. The configured shortcode determines environment, transaction type and PartyB; PartyB falls back to the shortcode value.
+Phone numbers may use Kenyan `07…`, `01…`, `254…`, or `+254…` form and are sent to M-Pesa in `254…` form. Amount is an integer from 1 through 150000. Account reference is optional; when omitted or blank, the request uses `Payment`. A supplied reference may contain 1–12 letters, digits, underscores, or hyphens. The configured shortcode determines environment, transaction type and PartyB; PartyB falls back to the shortcode value.
 
-Send a new, unique idempotency key per logical checkout. Keys are scoped to the authenticated shortcode. Reusing a key with the same request returns the stored attempt and never sends another provider request. Reusing it with a different request returns `409 Conflict`. A provider timeout or server error is stored as `unknown`, since the provider may have accepted the request before the connection failed. Check provider/customer status before creating a new logical checkout; do not retry an unknown attempt with another key blindly.
+The server assigns each API submission its own internal request key; no idempotency header is required. Submitting the same body again creates a new attempt and may send another STK prompt. A provider timeout or server error is stored as `unknown`, since the provider may have accepted the request before the connection failed. Check the existing request status before submitting again; avoid repeating an ambiguous request because it could prompt the customer twice.
 
 ## Responses
 
@@ -43,13 +42,12 @@ Accepted initiation (`202`):
         "status": "accepted",
         "merchant_request_id": "…",
         "checkout_request_id": "…",
-        "provider_response": { "ResponseCode": "0" },
-        "replayed": false
+        "provider_response": { "ResponseCode": "0" }
     }
 }
 ```
 
-Possible initiation states include `initiating`, `accepted`, `rejected`, `failed`, and `unknown`; callback, verification and reconciliation states are described below. Other errors include `401` invalid shortcode credentials, `403` ineligible shortcode, `409` idempotency conflict, `422` invalid input/configuration, `426` non-HTTPS production request when HTTPS enforcement is enabled, and `502` provider rejection or OAuth failure. Responses use `Cache-Control: no-store, private` and never include M-Pesa credentials or access tokens.
+Possible initiation states include `initiating`, `accepted`, `rejected`, `failed`, and `unknown`; callback, verification and reconciliation states are described below. Other errors include `401` invalid shortcode credentials, `403` ineligible shortcode, `422` invalid input/configuration, `426` non-HTTPS production request when HTTPS enforcement is enabled, and `502` provider rejection or OAuth failure. Responses use `Cache-Control: no-store, private` and never include M-Pesa credentials or access tokens.
 
 ## Provider configuration and limitations
 

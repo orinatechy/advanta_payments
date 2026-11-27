@@ -56,11 +56,23 @@ test('shortcode basic authentication returns only this active shortcode payment 
         ->assertHeader('Cache-Control', 'no-store, private')
         ->assertJsonPath('success', true)
         ->assertJsonPath('data.0.TransID', $payment->TransID)
-        ->assertJsonPath('data.0.TransTime', '20260603000000')
+        ->assertJsonPath('data.0.TransTime', '2026-06-03 00:00:00')
         ->assertJsonPath('data.0.TransAmount', '100.00')
         ->assertJsonMissingPath('data.0.id')
         ->assertJsonMissingPath('data.0.shortcode_id')
         ->assertJsonMissingPath('data.0.password');
+});
+
+test('payment query formats the provider transaction time with separators', function () {
+    $shortcode = queryApiShortcode();
+    queryApiPayment($shortcode, [
+        'TransID' => 'FORMATTED-TIME',
+        'TransTime' => '2026-11-26 10:20:07',
+    ]);
+
+    queryApiRequest($this, $shortcode, ['date' => '2026-11-26'])
+        ->assertOk()
+        ->assertJsonPath('data.0.TransTime', '2026-11-26 13:20:07');
 });
 
 test('missing invalid and unknown basic credentials receive the same generic authentication error', function () {
@@ -123,7 +135,7 @@ test('date query uses Nairobi midnight boundaries and payment time rather than r
         ->assertOk()
         ->assertJsonPath('data.0.TransID', 'BOUNDARY-START')
         ->assertJsonCount(1, 'data')
-        ->assertJsonPath('data.0.TransTime', '20260603000000');
+        ->assertJsonPath('data.0.TransTime', '2026-06-03 00:00:00');
 });
 
 test('mobile-only queries match local, international and plus-prefixed Kenyan numbers exactly', function () {

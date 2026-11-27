@@ -23,7 +23,7 @@ class PaymentQueryTransactionResource extends JsonResource
             'TransID' => $this->TransID,
             'TransTime' => $this->TransTime
                 ->setTimezone((string) config('payments.provider_timezone', 'Africa/Nairobi'))
-                ->format('YmdHis'),
+                ->format('Y-m-d H:i:s'),
             'TransAmount' => $this->TransAmount,
             'BusinessShortCode' => $this->BusinessShortCode,
             'BillRefNumber' => $this->BillRefNumber,

@@ -8,6 +8,7 @@ use App\Models\Shortcode;
 use App\Models\StkPushAttempt;
 use App\Services\Payments\StkPushInitiationWorkflow;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Str;
 
 class StkPushController extends Controller
 {
@@ -16,14 +17,8 @@ class StkPushController extends Controller
         StkPushInitiationWorkflow $workflow,
     ): JsonResponse {
         $shortcode = $request->attributes->get('authenticated_shortcode');
-        $idempotencyKey = $request->header('Idempotency-Key');
-
         if (! $shortcode instanceof Shortcode) {
             return $this->error('Invalid authentication credentials.', 401);
-        }
-
-        if (! is_string($idempotencyKey) || ! preg_match('/^[A-Za-z0-9._:-]{8,100}$/', $idempotencyKey)) {
-            return $this->error('A valid Idempotency-Key header is required.', 422);
         }
 
         if (! $shortcode->canInitiateStkPush()) {
@@ -35,24 +30,20 @@ class StkPushController extends Controller
             return $this->error('STK Push is not fully configured for this shortcode.', 422);
         }
 
-        $result = $workflow->initiate($shortcode, $idempotencyKey, [
+        $result = $workflow->initiate($shortcode, (string) Str::uuid(), [
             'phone_number' => (string) $request->validated('phone_number'),
             'amount' => (int) $request->validated('amount'),
-            'account_reference' => (string) $request->validated('account_reference'),
+            'account_reference' => (string) ($request->validated('account_reference') ?? ''),
         ]);
 
         if (! $result->persisted || $result->attempt === null) {
             return $this->error('Unable to persist the payment attempt.', 503);
         }
 
-        if ($result->conflict) {
-            return $this->error('This Idempotency-Key was already used for a different request.', 409);
-        }
-
-        return $this->attemptResponse($result->attempt, replay: $result->replayed);
+        return $this->attemptResponse($result->attempt);
     }
 
-    private function attemptResponse(StkPushAttempt $attempt, bool $replay = false): JsonResponse
+    private function attemptResponse(StkPushAttempt $attempt): JsonResponse
     {
         $status = match ($attempt->status) {
             'accepted' => 202,
@@ -65,7 +56,7 @@ class StkPushController extends Controller
             'message' => match ($attempt->status) {
                 'accepted' => 'STK Push request accepted by M-Pesa.',
                 'initiating' => 'STK Push request is being processed.',
-                'unknown' => 'The provider outcome is unknown. Do not retry with a new key until you have checked the customer and provider.',
+                'unknown' => 'The provider outcome is unknown. Check the request status before submitting another prompt.',
                 'rejected', 'failed' => 'M-Pesa did not accept the STK Push request.',
                 'success_callback_unverified' => 'A successful callback was received; payment remains unverified.',
                 'callback_failed' => 'M-Pesa reported a failed or cancelled payment request.',
@@ -81,7 +72,6 @@ class StkPushController extends Controller
                 'merchant_request_id' => $attempt->merchant_request_id,
                 'checkout_request_id' => $attempt->checkout_request_id,
                 'provider_response' => $attempt->initiation_response,
-                'replayed' => $replay,
             ],
         ], $status, ['Cache-Control' => 'no-store, private']);
     }

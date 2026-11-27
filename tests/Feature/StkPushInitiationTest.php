@@ -44,10 +44,9 @@ function stkPushAcceptedResponse(string $reference = 'CHK-1')
     ]);
 }
 
-function stkPushPost(TestCase $test, Shortcode $shortcode, string $key = 'test-key-0001', array $payload = []): TestResponse
+function stkPushPost(TestCase $test, Shortcode $shortcode, array $payload = []): TestResponse
 {
     return $test->withBasicAuth($shortcode->username, 'stk-secret-'.$shortcode->shortcode)
-        ->withHeader('Idempotency-Key', $key)
         ->postJson(route('api.v1.payments.stk-push'), array_replace([
             'phone_number' => '0712345678',
             'amount' => 100,
@@ -121,7 +120,7 @@ test('oauth tokens are cached per shortcode and credentials are not stored as pl
     $first = stkPushShortcode('1399517');
     $second = stkPushShortcode('1234567');
     stkPushPost($this, $first)->assertAccepted();
-    stkPushPost($this, $first, 'test-key-0002')->assertAccepted();
+    stkPushPost($this, $first)->assertAccepted();
     stkPushPost($this, $second)->assertAccepted();
 
     Http::assertSentCount(5);
@@ -132,22 +131,41 @@ test('oauth tokens are cached per shortcode and credentials are not stored as pl
         ->and($first->toArray())->not->toHaveKey('passkey');
 });
 
-test('idempotency replays stored outcomes and rejects reuse with a different request', function () {
+test('client initiation does not require an idempotency key and creates a new attempt for each request', function () {
     Http::fake([
         'sandbox.safaricom.co.ke/oauth/v1/generate*' => stkPushTokenResponse(),
         'sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest' => stkPushAcceptedResponse(),
     ]);
     $shortcode = stkPushShortcode();
 
-    stkPushPost($this, $shortcode)->assertAccepted()->assertJsonPath('data.replayed', false);
-    stkPushPost($this, $shortcode)->assertAccepted()->assertJsonPath('data.replayed', true);
-    stkPushPost($this, $shortcode, 'test-key-0001', ['amount' => 101])->assertConflict();
+    stkPushPost($this, $shortcode)->assertAccepted()->assertJsonMissingPath('data.replayed');
+    stkPushPost($this, $shortcode)->assertAccepted()->assertJsonMissingPath('data.replayed');
 
-    Http::assertSentCount(2);
-    expect(StkPushAttempt::query()->count())->toBe(1);
+    Http::assertSentCount(3);
+    expect(StkPushAttempt::query()->count())->toBe(2);
 });
 
-test('timeout outcome remains unknown and an idempotent replay never repeats the provider request', function () {
+test('account reference is optional and defaults to Payment for the provider request', function () {
+    Http::fake([
+        'sandbox.safaricom.co.ke/oauth/v1/generate*' => stkPushTokenResponse(),
+        'sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest' => stkPushAcceptedResponse(),
+    ]);
+    $shortcode = stkPushShortcode();
+
+    $this->withBasicAuth($shortcode->username, 'stk-secret-'.$shortcode->shortcode)
+        ->postJson(route('api.v1.payments.stk-push'), [
+            'phone_number' => '0712345678',
+            'amount' => 100,
+        ])
+        ->assertAccepted()
+        ->assertJsonPath('success', true);
+
+    expect(StkPushAttempt::query()->firstOrFail()->account_reference)->toBe('Payment');
+    Http::assertSent(fn (Request $request): bool => str_contains($request->url(), '/mpesa/stkpush/v1/processrequest')
+        && $request->data()['AccountReference'] === 'Payment');
+});
+
+test('timeout outcome remains unknown and another API request creates a new provider attempt', function () {
     Http::fake([
         'sandbox.safaricom.co.ke/oauth/v1/generate*' => stkPushTokenResponse(),
         'sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest' => Http::failedConnection(),
@@ -155,10 +173,11 @@ test('timeout outcome remains unknown and an idempotent replay never repeats the
     $shortcode = stkPushShortcode();
 
     stkPushPost($this, $shortcode)->assertAccepted()->assertJsonPath('data.status', 'unknown');
-    stkPushPost($this, $shortcode)->assertAccepted()->assertJsonPath('data.replayed', true);
+    stkPushPost($this, $shortcode)->assertAccepted()->assertJsonPath('data.status', 'unknown');
 
-    expect(StkPushAttempt::query()->firstOrFail()->status)->toBe('unknown');
-    Http::assertSentCount(2);
+    expect(StkPushAttempt::query()->count())->toBe(2)
+        ->and(StkPushAttempt::query()->where('status', 'unknown')->count())->toBe(2);
+    Http::assertSentCount(3);
 });
 
 test('explicit provider rejection is persisted without exposing credentials', function () {
@@ -201,7 +220,7 @@ test('disabled inactive and unauthenticated shortcodes cannot initiate an STK Pu
     stkPushPost($this, $disabled)->assertForbidden();
 
     $inactive = stkPushShortcode('1234567', active: false);
-    stkPushPost($this, $inactive, 'test-key-0002')->assertUnauthorized();
+    stkPushPost($this, $inactive)->assertUnauthorized();
 
     $this->postJson(route('api.v1.payments.stk-push'), [
         'phone_number' => '0712345678', 'amount' => 100, 'account_reference' => 'INV-100',
@@ -227,7 +246,7 @@ test('invalid phone amount and account reference fail validation before provider
     Http::fake();
     $shortcode = stkPushShortcode();
 
-    stkPushPost($this, $shortcode, 'test-key-0001', $payload)->assertUnprocessable();
+    stkPushPost($this, $shortcode, $payload)->assertUnprocessable();
 
     Http::assertNothingSent();
     expect(StkPushAttempt::query()->count())->toBe(0);
@@ -247,7 +266,6 @@ test('HTTPS forwarded request receives JSON initiation response and provider URL
 
     $this->withServerVariables(['HTTP_X_FORWARDED_PROTO' => 'https'])
         ->withBasicAuth($shortcode->username, 'stk-secret-'.$shortcode->shortcode)
-        ->withHeader('Idempotency-Key', 'proxy-key-0001')
         ->postJson(route('api.v1.payments.stk-push'), [
             'phone_number' => '+254712345678', 'amount' => 1, 'account_reference' => 'ORDER1',
         ])

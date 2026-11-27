@@ -214,7 +214,6 @@ test('administrator can initiate once using the existing workflow and accepted o
         'shortcode_id' => $shortcode->id,
         'phone_number' => '0712345678',
         'amount' => 100,
-        'account_reference' => 'INV-100',
         'description' => 'School fees',
         'idempotency_key' => 'admin-key-0001',
     ];
@@ -225,7 +224,8 @@ test('administrator can initiate once using the existing workflow and accepted o
     $this->post(route('stk-push.initiate'), $payload)->assertRedirect(route('stk-push.index'));
 
     expect(StkPushAttempt::query()->count())->toBe(1)
-        ->and(StkPushAttempt::query()->firstOrFail()->description)->toBe('School fees');
+        ->and(StkPushAttempt::query()->firstOrFail()->description)->toBe('School fees')
+        ->and(StkPushAttempt::query()->firstOrFail()->account_reference)->toBe('Payment');
     Http::assertSentCount(2);
 });
 

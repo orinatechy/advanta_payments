@@ -43,7 +43,7 @@ const detailsLoading = ref(false);
 const detailsError = ref('');
 const detail = ref<Details | null>(null);
 const actionMessage = ref('');
-const form = useForm({ shortcode_id: null as number | null, phone_number: '', amount: '', account_reference: '', description: '', idempotency_key: '' });
+const form = useForm({ shortcode_id: null as number | null, phone_number: '', amount: '', account_reference: 'Payment', description: '', idempotency_key: '' });
 const statusOptions: CustomerStatus[] = ['PROCESSING', 'VERIFYING', 'SUCCESS', 'FAILED', 'CANCELLED', 'UNKNOWN'];
 const summaryCards = computed(() => [
     ['Total Requests', props.summary.total_requests, 'bi-list-ul'], ['Successful', props.summary.successful, 'bi-check-circle'],
@@ -149,7 +149,7 @@ function asDisplay(value: string | number | null | undefined): string { return v
         <div v-if="modalOpen" class="modal-backdrop-custom" role="presentation" @click.self="modalOpen = false"><section class="modal-panel card border-0 shadow-lg" role="dialog" aria-modal="true" aria-labelledby="initiate-title"><div class="card-header bg-white d-flex justify-content-between align-items-center"><h2 id="initiate-title" class="h5 mb-0">Initiate STK Push</h2><button class="btn-close" aria-label="Close" @click="modalOpen = false"></button></div><form @submit.prevent="submitInitiation"><div class="card-body"><p class="small text-muted">Requests are sent once. A timeout or unknown outcome must be checked before you submit another prompt.</p><label class="form-label" for="init-shortcode">Shortcode</label><select id="init-shortcode" v-model="form.shortcode_id" class="form-select mb-3" required><option :value="null" disabled>Select shortcode</option><option v-for="code in eligibleShortcodes" :key="code.id" :value="code.id">{{ code.name }} — {{ code.shortcode }}</option></select><div v-if="form.errors.shortcode_id" class="text-danger small mb-2">{{ form.errors.shortcode_id }}</div>
                 <label class="form-label" for="init-phone">Mobile number</label><input id="init-phone" v-model="form.phone_number" class="form-control mb-3" placeholder="0712345678" required>
                 <label class="form-label" for="init-amount">Amount (KES)</label><input id="init-amount" v-model="form.amount" type="number" min="1" max="150000" step="1" class="form-control mb-3" required>
-                <label class="form-label" for="init-reference">Account reference</label><input id="init-reference" v-model="form.account_reference" maxlength="12" class="form-control mb-3" required>
+                <label class="form-label" for="init-reference">Account reference (optional)</label><input id="init-reference" v-model="form.account_reference" maxlength="12" class="form-control mb-3" placeholder="Defaults to Payment">
                 <label class="form-label" for="init-description">Description</label><input id="init-description" v-model="form.description" maxlength="13" class="form-control" required>
                 <div v-for="field in ['phone_number', 'amount', 'account_reference', 'description', 'idempotency_key'] as const" :key="field" class="text-danger small mt-1">{{ form.errors[field] }}</div>
                 <div v-if="page.props.errors?.idempotency_key" class="text-danger small mt-2">{{ page.props.errors.idempotency_key }}</div>

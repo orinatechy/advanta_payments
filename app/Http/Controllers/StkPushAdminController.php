@@ -76,7 +76,7 @@ class StkPushAdminController extends Controller
         $result = $workflow->initiate($shortcode, (string) $request->validated('idempotency_key'), [
             'phone_number' => (string) $request->validated('phone_number'),
             'amount' => (int) $request->validated('amount'),
-            'account_reference' => (string) $request->validated('account_reference'),
+            'account_reference' => (string) ($request->validated('account_reference') ?? ''),
             'description' => (string) $request->validated('description'),
         ]);
 

@@ -21,7 +21,7 @@ class InitiateStkPushRequest extends FormRequest
         return [
             'phone_number' => ['required', 'string', 'regex:/^(?:\\+?254|0)(?:1|7)\\d{8}$/'],
             'amount' => ['required', 'integer', 'min:1', 'max:150000'],
-            'account_reference' => ['required', 'string', 'max:12', 'regex:/^[A-Za-z0-9_-]+$/'],
+            'account_reference' => ['nullable', 'string', 'max:12', 'regex:/^[A-Za-z0-9_-]+$/'],
         ];
     }
 }

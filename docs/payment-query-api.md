@@ -82,7 +82,7 @@ Pagination is not a guaranteed change feed. A delayed callback with an older `Tr
 
 ## Response
 
-Successful results return provider field names, decimal monetary strings, original nullable and empty values, and `TransTime` formatted as `YYYYMMDDHHMMSS` in `PAYMENT_PROVIDER_TIMEZONE` (default `Africa/Nairobi`). Internal IDs, shortcode credentials, and administrator data are omitted.
+Successful results return provider field names, decimal monetary strings, original nullable and empty values, and `TransTime` formatted as `YYYY-MM-DD HH:mm:ss` in `PAYMENT_PROVIDER_TIMEZONE` (default `Africa/Nairobi`). Internal IDs, shortcode credentials, and administrator data are omitted.
 
 ```json
 {
@@ -91,7 +91,7 @@ Successful results return provider field names, decimal monetary strings, origin
     {
       "TransactionType": "Customer Merchant Payment",
       "TransID": "UKPC731OR6",
-      "TransTime": "20261125082228",
+      "TransTime": "2026-11-25 08:22:28",
       "TransAmount": "108.00",
       "BusinessShortCode": "1399517",
       "BillRefNumber": "",
